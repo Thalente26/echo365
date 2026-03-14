@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>echo | The Tech Explained</title>
+    <link rel="icon" type="image/png" href="./echo-icon.png?v=1.1">
+    <link rel="apple-touch-icon" href="./echo-icon.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#000000">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #000000; color: #fff;
+            font-family: 'Outfit', sans-serif; overflow-x: hidden;
+        }
+        .feature-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 40px; border-radius: 40px;
+            transition: all 0.4s ease;
+        }
+        .feature-card:hover {
+            border-color: rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.05);
+            transform: translateY(-5px);
+        }
+        .accent-gradient {
+            background: linear-gradient(to right, #fff, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .number-badge {
+            width: 48px; height: 48px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 32px;
+        }
+    </style>
+</head>
+<body class="p-8 md:p-20">
+
+    <div class="max-w-6xl mx-auto">
+
+        <header class="flex justify-between items-center mb-24">
+            <button onclick="history.back()"
+                class="text-[10px] font-bold tracking-[0.4em] uppercase border border-white/20 px-8 py-3 rounded-full hover:bg-white hover:text-black transition-all">
+                ← Back
+            </button>
+        </header>
+
+        <div class="mb-32">
+            <h1 class="text-6xl md:text-8xl font-light tracking-tighter italic mb-8 accent-gradient">
+                Engineered for <br>Unfair Advantage.
+            </h1>
+            <p class="text-gray-500 max-w-xl text-sm leading-relaxed tracking-widest uppercase font-bold">
+                Echo isn't a bot. It's an autonomous engagement system that works around the clock so you don't have to — targeting your city, your niche, your competitors.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <div class="feature-card">
+                <div class="number-badge"><span class="text-white font-bold text-xs">01</span></div>
+                <h3 class="text-xl font-bold mb-4 italic">Behavioral Timing</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    Echo never replies instantly — that's a dead giveaway. It reads the comment, "thinks" for 3 to 20 minutes at random, then responds. TikTok sees a real person. Your account stays safe.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="number-badge"><span class="text-white font-bold text-xs">02</span></div>
+                <h3 class="text-xl font-bold mb-4 italic">Intelligence Dispatch</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    No more scrolling. Every day at 17:00 Echo sends you a brief — who commented, what they said, what Echo replied, and which ones are hot leads ready to spend money with you.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="number-badge"><span class="text-white font-bold text-xs">03</span></div>
+                <h3 class="text-xl font-bold mb-4 italic">Competitor Intercept</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    Echo watches your competitors' comment sections for unanswered questions. When someone asks "how much?" and the competitor ghosts them — Echo steps in as you and points them your way.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="number-badge"><span class="text-white font-bold text-xs">04</span></div>
+                <h3 class="text-xl font-bold mb-4 italic">City-Slang Engine</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    Echo speaks like your city. A barbershop in Atlanta gets "aye frfr we got you in the A 🤝." A nail studio in New York gets "yo no cap we're open rn." Local trust, zero effort.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="number-badge"><span class="text-white font-bold text-xs">05</span></div>
+                <h3 class="text-xl font-bold mb-4 italic">Niche Intelligence</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    You tell Echo your niche — beauty, fitness, food, real estate. Echo only engages accounts in that space. No wasted activity, no irrelevant comments. Every move is targeted.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="number-badge"><span class="text-white font-bold text-xs">06</span></div>
+                <h3 class="text-xl font-bold mb-4 italic">Exact Pricing Replies</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    You upload your prices and offers during setup. When someone asks "how much is a fade?" Echo replies with your actual price — not a guess, not a redirect. The right answer, every time.
+                </p>
+            </div>
+
+        </div>
+
+        <footer class="mt-32 text-center border-t border-white/10 pt-20 pb-20">
+            <p class="text-[10px] font-bold tracking-[0.5em] uppercase text-gray-500 mb-8">
+                System Status: Active
+            </p>
+            <h2 class="text-4xl font-light italic mb-12">Ready to dominate your market?</h2>
+            <button onclick="window.location.href='paywall.html'"
+                class="bg-white text-black px-12 py-5 rounded-full font-bold text-[11px] tracking-[0.3em] uppercase hover:bg-gray-200 transition-all">
+                View Premium Tiers
+            </button>
+        </footer>
+
+    </div>
+
+    <!-- Static page — no auth needed, no keys needed -->
+    <script src="app.js"></script>
+</body>
+</html>

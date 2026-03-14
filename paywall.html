@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>echo | Upgrade</title>
+    <link rel="icon" type="image/png" href="./echo-icon.png?v=1.1">
+    <link rel="apple-touch-icon" href="./echo-icon.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#000000">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { background: #020617; min-height: 100vh; font-family: 'Outfit', sans-serif; color: #f8fafc; overflow-x: hidden; }
+        .glass { background: rgba(15,23,42,0.7); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.08); border-radius: 40px; }
+        .pill-button { border-radius: 9999px; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+        #bg-video { filter: saturate(0.5) brightness(0.3); z-index: -10; position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+        .architect-glow { box-shadow: 0 0 40px rgba(99,102,241,0.2); border: 1px solid rgba(99,102,241,0.4); transform: scale(1.05); z-index: 10; }
+        .strikethrough { text-decoration: line-through; opacity: 0.4; font-size: 0.6em; margin-right: 4px; }
+
+        /* Toast */
+        #toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); background: #ef4444; color: white; padding: 10px 24px; border-radius: 100px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 9999; }
+        #toast.show { opacity: 1; }
+
+        /* Loading overlay */
+        #loading-overlay { position: fixed; inset: 0; background: rgba(2,6,23,0.9); z-index: 9998; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+        #loading-overlay.show { display: flex; }
+        .spin { width: 32px; height: 32px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #6366f1; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="bg-vid.mp4" type="video/mp4">
+    </video>
+
+    <div id="toast"></div>
+
+    <!-- Loading overlay shown while redirecting to Stripe -->
+    <div id="loading-overlay">
+        <div class="spin"></div>
+        <p class="text-[10px] font-bold uppercase tracking-widest opacity-50">Connecting to payment...</p>
+    </div>
+
+    <div class="max-w-6xl mx-auto space-y-12 relative">
+
+        <button onclick="window.history.back()"
+            class="bg-black text-white px-8 py-3 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform">
+            ← Return
+        </button>
+
+        <header class="text-center space-y-4">
+            <p class="text-[10px] font-black uppercase tracking-[0.4em] text-indigo-400">Restore Access</p>
+            <h1 class="text-4xl md:text-6xl font-light tracking-tighter italic">
+                Choose your <span class="font-bold">level.</span>
+            </h1>
+            <p class="text-xs text-gray-500 uppercase tracking-widest">Billed monthly. Cancel anytime.</p>
+        </header>
+
+        <!-- PRICING GRID -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+
+            <!-- STARTER -->
+            <div class="glass p-10 flex flex-col justify-between h-full border-white/5 opacity-80 hover:opacity-100 transition-opacity">
+                <div>
+                    <h3 class="text-[10px] font-black tracking-[0.4em] uppercase text-gray-500 mb-2">Starter</h3>
+                    <div class="mb-8">
+                        <p class="text-4xl font-bold italic">$14.99<span class="text-[10px] font-normal not-italic opacity-50 ml-1">/mo</span></p>
+                        <p class="text-[9px] text-indigo-400 font-bold uppercase mt-1">Core Goal: Defensive engagement.</p>
+                    </div>
+                    <ul class="space-y-4 text-[11px] font-medium uppercase tracking-widest text-gray-300">
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> Auto-replies on your videos only</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> Daily brief at 17:00</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> 1 TikTok account</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> Exact pricing replies</li>
+                        <li class="flex gap-2 opacity-40"><span>✕</span> No competitor monitoring</li>
+                        <li class="flex gap-2 opacity-40"><span>✕</span> No behavioral mirroring</li>
+                    </ul>
+                </div>
+                <button onclick="handlePayment('starter')" id="btn-starter"
+                    class="mt-12 w-full bg-white text-black py-4 pill-button font-bold text-[10px] tracking-[0.2em] uppercase hover:bg-indigo-500 hover:text-white transition-all">
+                    Activate Starter
+                </button>
+            </div>
+
+            <!-- PRO (recommended) -->
+            <div class="glass p-12 flex flex-col justify-between h-full architect-glow bg-indigo-500/5 relative">
+                <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-[9px] font-black px-6 py-1 rounded-full uppercase tracking-tighter whitespace-nowrap">
+                    Recommended
+                </div>
+                <div>
+                    <h3 class="text-[10px] font-black tracking-[0.4em] uppercase text-indigo-400 mb-2 italic">Pro</h3>
+                    <div class="mb-8">
+                        <p class="text-5xl font-bold italic">
+                            <span class="strikethrough">$129.99</span>$99.99
+                        </p>
+                        <p class="text-[9px] text-indigo-400 font-bold uppercase mt-1">Core Goal: Dominate your local market.</p>
+                    </div>
+                    <ul class="space-y-4 text-[11px] font-medium uppercase tracking-widest">
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> Everything in Starter & Basic</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> Behavioral timing engine</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> Monitor up to 5 competitor handles</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> High-intent comment detection</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> City slang engine</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> Priority niche scanning</li>
+                    </ul>
+                </div>
+                <button onclick="handlePayment('pro')" id="btn-pro"
+                    class="mt-12 w-full bg-indigo-600 text-white py-5 pill-button font-bold text-[10px] tracking-[0.2em] uppercase hover:bg-indigo-400 shadow-lg shadow-indigo-500/20 transition-all">
+                    Activate Pro
+                </button>
+            </div>
+
+            <!-- BASIC -->
+            <div class="glass p-10 flex flex-col justify-between h-full border-white/5 opacity-80 hover:opacity-100 transition-opacity">
+                <div>
+                    <h3 class="text-[10px] font-black tracking-[0.4em] uppercase text-gray-500 mb-2">Basic</h3>
+                    <div class="mb-8">
+                        <p class="text-4xl font-bold italic text-white">$49.99<span class="text-[10px] font-normal not-italic opacity-50 ml-1">/mo</span></p>
+                        <p class="text-[9px] text-indigo-400 font-bold uppercase mt-1">Core Goal: Active intercept.</p>
+                    </div>
+                    <ul class="space-y-4 text-[11px] font-medium uppercase tracking-widest text-gray-300">
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> Everything in Starter</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> Competitor comment scanning</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> Content idea suggestions</li>
+                        <li class="flex gap-2"><span class="text-indigo-400">✓</span> Daily 17:00 brief</li>
+                        <li class="flex gap-2 opacity-40"><span>✕</span> No behavioral mirroring</li>
+                    </ul>
+                </div>
+                <button onclick="handlePayment('basic')" id="btn-basic"
+                    class="mt-12 w-full bg-white text-black py-4 pill-button font-bold text-[10px] tracking-[0.2em] uppercase hover:bg-indigo-500 hover:text-white transition-all">
+                    Activate Basic
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Trust signals -->
+        <div class="max-w-3xl mx-auto text-center space-y-6 py-12">
+            <div class="flex justify-center gap-8 opacity-40">
+                <span class="text-[10px] font-bold uppercase tracking-widest">Secured by Stripe</span>
+                <span class="text-[10px] font-bold uppercase tracking-widest">Cancel Anytime</span>
+                <span class="text-[10px] font-bold uppercase tracking-widest">7-Day Guarantee</span>
+            </div>
+            <p class="text-[10px] text-gray-500 uppercase font-medium leading-relaxed">
+                <span class="text-indigo-400">7-Day Performance Guarantee:</span> If Echo doesn't find you leads in the first 7 days, we credit your next cycle.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- app.js first — defines EDGE_BASE, getToken, authHeaders -->
+    <script src="app.js"></script>
+    <script>
+    // ═══════════════════════════════════════════════════════
+    //  paywall.html
+    //  Payment flow:
+    //  1. User clicks plan → calls Edge Function create-checkout
+    //  2. Edge Function creates a Stripe Checkout session
+    //  3. User is redirected to Stripe's hosted payment page
+    //  4. On success, Stripe calls our webhook Edge Function
+    //  5. Webhook verifies payment and upgrades the user in DB
+    //  6. User lands on success.html, session is refreshed
+    //
+    //  NO payment logic client-side. Server does everything.
+    // ═══════════════════════════════════════════════════════
+
+    let paymentInProgress = false;
+
+    async function handlePayment(plan) {
+        if (paymentInProgress) return;
+
+        const token = getToken();
+        if (!token) {
+            window.location.href = 'auth.html';
+            return;
+        }
+
+        const validPlans = ['starter', 'basic', 'pro'];
+        if (!validPlans.includes(plan)) return;
+
+        paymentInProgress = true;
+
+        // Disable all buttons
+        ['starter','basic','pro'].forEach(p => {
+            const btn = document.getElementById(`btn-${p}`);
+            if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; }
+        });
+
+        document.getElementById('loading-overlay').classList.add('show');
+
+        try {
+            // Ask server to create a Stripe Checkout session
+            // Server has Stripe secret key — never exposed to browser
+            const res = await fetch(`${EDGE_BASE}/create-checkout`, {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({ plan })
+            });
+
+            if (res.status === 401) {
+                window.location.href = 'auth.html';
+                return;
+            }
+
+            const data = await res.json();
+
+            if (data.url) {
+                // Redirect to Stripe's secure hosted checkout page
+                window.location.href = data.url;
+            } else {
+                throw new Error(data.error || 'Could not create checkout session');
+            }
+
+        } catch(e) {
+            console.error('Payment error:', e);
+            showToast(e.message || 'Payment setup failed. Try again.');
+            document.getElementById('loading-overlay').classList.remove('show');
+            ['starter','basic','pro'].forEach(p => {
+                const btn = document.getElementById(`btn-${p}`);
+                if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+            });
+            paymentInProgress = false;
+        }
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 4000);
+    }
+
+    // If already on an active paid plan, skip paywall
+    (async function checkPlan() {
+        const token = getToken();
+        if (!token) return; // Let them see pricing even if not logged in
+        try {
+            const res = await fetch(`${EDGE_BASE}/verify-session`, {
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.plan && data.plan !== 'trial' && !data.trial_expired) {
+                // Already paid — send to dashboard
+                window.location.href = 'dashboard.html';
+            }
+        } catch(e) { /* stay on page */ }
+    })();
+    </script>
+</body>
+</html>

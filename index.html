@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>echo | Enterprise Market Intelligence</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#000000">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Echo">
+
+    <link rel="icon" type="image/png" href="./echo-icon.png?v=1.1">
+    <link rel="apple-touch-icon" href="./echo-icon.png">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="pb-32">
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="bg-vid.mp4" type="video/mp4">
+    </video>
+
+    <header class="w-full max-w-7xl flex justify-between items-center p-10">
+        <img src="echo-logo.png" alt="Echo" class="h-10">
+        <div class="flex items-center gap-2 bg-white/50 px-4 py-1.5 rounded-full border border-white/20">
+            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            <span class="text-[10px] font-bold text-gray-800 uppercase tracking-widest">No Credit Card Required</span>
+        </div>
+    </header>
+
+    <main class="hero-container">
+        <div class="flex flex-col lg:flex-row justify-between items-start gap-10">
+            <div class="space-y-6 lg:max-w-xl">
+                <h1 class="h1-large text-gray-900">Aggressive <br>Market <br><strong class="acq">Acquisition.</strong></h1>
+                <p class="text-lg text-gray-600 font-light leading-relaxed">
+                    Echo monitors high-intent signals in your niche, autonomously positioning your business as the primary solution through strategic intercept and routing.
+                </p>
+                <button onclick="location.href='auth.html'" class="pill-btn hover:scale-105 active:scale-95 transition-all">
+                    Start Trial Phase
+                </button>
+            </div>
+
+            <div class="feature-grid w-full">
+                <div class="feature-box">
+                    <svg class="w-6 h-6 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-width="1.2"/></svg>
+                    <h4 class="text-xs font-bold uppercase tracking-widest mb-2">Real-Time Routing</h4>
+                    <p class="text-xs text-gray-500 font-light leading-normal">Instantly redirect active niche inquiries from market leaders to your profile.</p>
+                </div>
+                <div class="feature-box">
+                    <svg class="w-6 h-6 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.2"/></svg>
+                    <h4 class="text-xs font-bold uppercase tracking-widest mb-2">Stealth Calibration</h4>
+                    <p class="text-xs text-gray-500 font-light leading-normal">Autonomous activity cycles that mirror human rest patterns to ensure account longevity.</p>
+                </div>
+                <div class="feature-box">
+                    <svg class="w-6 h-6 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-width="1.2"/></svg>
+                    <h4 class="text-xs font-bold uppercase tracking-widest mb-2">Demand Intelligence</h4>
+                    <p class="text-xs text-gray-500 font-light leading-normal">Proprietary logic identifies regional surge trends before your competition reacts.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="privacy-policy-black shadow-2xl">
+            <div>
+                <h3 class="text-sm font-semibold tracking-tight">Privacy Policy</h3>
+                <p class="text-[10px] text-gray-400 sentencecase tracking-widest">Your data, protected by <strong>echo</strong></p>
+            </div>
+            <button onclick="location.href='privacy.html'" class="border border-gray-700 px-8 py-2 rounded-full text-xs font-bold hover:bg-white hover:text-black transition-all">Read</button>
+        </div>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <!-- Support -->
+        <a href="https://wa.me/0789826060" class="nav-item" onclick="animateNav(this)">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" stroke-width="2"/>
+            </svg>
+            <span>Support</span>
+        </a>
+
+        <!-- Admin — only you will know this leads to admin.html -->
+        <a href="admin.html" class="nav-item" onclick="animateNav(this)">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-width="2"/>
+            </svg>
+            <span>Admin</span>
+        </a>
+    </nav>
+
+    <!-- 
+        IMPORTANT: engine.js and app.js are NOT loaded here.
+        index.html is a PUBLIC landing page.
+        engine.js runs session checks and auto-redirects logged-in
+        users to dashboard — which is why clicking Admin was taking
+        you to dashboard instead of admin-vault.html.
+        No auth logic on this page. Ever.
+    -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Echo SW registered:', reg.scope))
+                    .catch(err => console.error('Echo SW failed:', err));
+            });
+        }
+        function animateNav(el) {
+            el.style.transform = 'scale(0.92)';
+            setTimeout(() => el.style.transform = '', 150);
+        }
+    </script>
+</body>
+</html>

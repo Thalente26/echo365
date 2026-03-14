@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>echo | Dashboard</title>
+    <link rel="icon" type="image/png" href="./echo-icon.png?v=1.1">
+    <link rel="apple-touch-icon" href="./echo-icon.png"> 
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { background: #cfd9df; min-height: 100vh; font-family: 'Outfit', sans-serif; overflow-x: hidden; color: #1f2937; }
+        .glass { background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 30px; }
+        .master-glass { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 40px; }
+        #bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -10; filter: saturate(1.2) brightness(0.9); }
+        
+        /* Sidebar Logic */
+        #side-menu { position: fixed; top: 20px; left: -320px; width: 280px; height: calc(100vh - 40px); z-index: 400; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        #side-menu.active { transform: translateX(340px); }
+        .menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.2); backdrop-filter: blur(4px); z-index: 350; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
+        .menu-overlay.active { opacity: 1; pointer-events: auto; }
+
+        /* Grid Layout */
+        .bento-grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+        @media (min-width: 1024px) { 
+            .bento-grid { grid-template-columns: repeat(3, 1fr); }
+            .col-span-2 { grid-column: span 2; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="bg-vid.mp4" type="video/mp4">
+    </video>
+
+    <div id="menu-overlay" class="menu-overlay" onclick="toggleMenu()"></div>
+
+    <nav id="side-menu" class="glass p-8 flex flex-col justify-between shadow-2xl">
+    <div>
+        <div class="flex justify-between items-center mb-12">
+            <img src="echo-logo.png" alt="Echo" class="w-15 h-10">
+            <button onclick="toggleMenu()" class="text-xl hover:rotate-90 transition-transform">✕</button>
+        </div>
+        
+        <div class="flex flex-col space-y-7">
+            
+            <a href="dashboard.html" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform text-black">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                Dashboard
+            </a>
+
+            <a href="settings.html" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform opacity-70 hover:opacity-100">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                Settings
+            </a>
+            
+            <a href="guide.html" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform opacity-70 hover:opacity-100">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.082.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5S19.832 5.477 21 6.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                echo Guide
+            </a>
+
+            <a href="https://wa.me/0789826060" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform opacity-70 hover:opacity-100">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                Support
+            </a>
+            
+            <a href="features.html" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform opacity-70 hover:opacity-100 leading-tight">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span>Our Feature<br>Explained</span>
+            </a>
+
+            <a href="paywall.html" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform text-yellow-600">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                Upgrade
+            </a>
+
+            <!--<a href="admin.html" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform opacity-50 hover:opacity-100">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Admin
+            </a>-->
+
+            <a href="#" onclick="handleAdminTrigger()" class="text-[11px] font-bold uppercase tracking-widest opacity-30 hover:opacity-100 transition-all">
+    Admin Control
+</a>
+
+        </div>
+    </div>
+
+    <button onclick="handleLogout()" class="nav-link text-red-500 opacity-60 hover:opacity-100 font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 mt-auto pt-8 border-t border-black/5 transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+    </button>
+</nav>
+
+    <main class="master-glass max-w-7xl mx-auto p-6 md:p-10 min-h-[90vh] shadow-2xl">
+        
+
+        <header class="flex justify-between items-center mb-12">
+            <button onclick="toggleMenu()" class="bg-black text-white px-8 py-3 rounded-full text-[10px] font-black uppercase tracking-[0.3em] shadow-xl active:scale-95 transition-all">Menu</button>
+            
+            <div id="trial-badge" onclick="handleAdminTrigger()" class="glass px-6 py-2 cursor-pointer hover:bg-white/50 transition-all border border-black/5">
+                <p class="text-[8px] font-black text-gray-400 uppercase tracking-tighter text-center">System Status</p>
+                <p id="status-display" class="text-[10px] font-bold text-black uppercase tracking-widest">Synchronizing...</p>
+            </div>
+        </header>
+
+        <div class="mb-12">
+            <p class="text-[10px] font-black tracking-[0.4em] text-dark-gray-400 uppercase mb-2">Principal Associate</p>
+            <h1 class="text-5xl font-light text-gray-900 tracking-tight">Hi, <span id="user-display-name" class="font-bold italic">Associate</span></h1>
+        </div>
+
+        <div class="bento-grid">
+            
+            <div class="glass p-8 col-span-2 border-l-4 border-black">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-gray-400">Intelligence Dispatch</span>
+                    <span class="text-[9px] font-bold text-red-500 italic">Live Update: 17:00</span>
+                </div>
+                <p id="daily-brief" class="text-2xl md:text-3xl font-light text-gray-800 leading-tight">
+                    "Syncing with your business intel... your high-fidelity brief is being compiled."
+                </p>
+            </div>
+
+            <div class="glass p-8 flex flex-col items-center justify-center text-center">
+                <div class="bg-black p-4 rounded-full mb-4 shadow-xl">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+                <h3 class="text-[10px] font-black uppercase tracking-widest text-dark-gray-400">Knowledge Base</h3>
+                <p id="doc-count" class="text-5xl font-black text-black my-2">0</p>
+                <p class="text-[9px] font-bold text-green-600 uppercase">Documents Verified</p>
+            </div>
+
+            <div class="glass p-8 col-span-2 overflow-hidden">
+                <h3 class="text-[10px] font-black uppercase tracking-widest text-dark-gray-400 mb-6">Recent Engagements</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-[11px]">
+                        <thead class="uppercase text-dark-gray-400 border-b border-black/5">
+                            <tr>
+                                <th class="pb-4 font-bold">Contact</th>
+                                <th class="pb-4 font-bold">Inquiry</th>
+                                <th class="pb-4 font-bold text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="engagement-body" class="text-dark-gray-800 font-medium">
+                            <tr class="border-b border-black/5"><td class="py-4 opacity-30 italic" colspan="3">Scanning for new activity...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="glass p-8 bg-black/5">
+                <h3 class="text-[10px] font-black uppercase tracking-widest text-dark-gray-400 mb-4">Business Context</h3>
+                <p id="biz-context" class="text-sm font-semibold italic text-dark-gray-600">Loading your profile...</p>
+                <div class="mt-6 flex gap-2">
+                    <span class="px-3 py-1 bg-white border border-black/5 rounded-full text-[8px] font-black uppercase">Engine: Active</span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+    <div id="day6-modal" class="fixed inset-0 bg-black/90 z-[999] hidden flex items-center justify-center p-6">
+    <div class="glass p-10 max-w-lg text-center">
+        <h2 class="text-white font-black uppercase tracking-widest mb-2">Founder Spotlight Required</h2>
+        <p class="text-gray-400 text-xs mb-6">Day 6 Protocol: Upload a short video brief for echo to synchronize your brand voice perfectly.</p>
+        <p class="text-gray-400 text-xs mb-6">Share your experience with echo, this is both to make echo better for the next person and will be used for promotional purposes.</p>
+        <input type="file" id="founder-video" accept="video/*" class="hidden">
+        <button onclick="document.getElementById('founder-video').click()" class="bg-blue-600 text-white px-8 py-3 rounded-full text-[10px] font-bold uppercase">Upload Video Brief</button>
+    </div>
+</div>
+
+    <script src="dashboard.js"></script>
+    <script src="app.js"></script>
+    
+</body>
+</html>

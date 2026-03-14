@@ -1,0 +1,251 @@
+/* =====================================================
+   ECHO — style.css
+   Global styles shared across all pages
+   ===================================================== */
+
+:root {
+    --glass: rgba(255, 255, 255, 0.4);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --text-main: #1f2937;
+    --text-dim: rgba(31, 41, 55, 0.7);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+body {
+    background: #cfd9df;
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--text-main);
+}
+
+/* ── BACKGROUND VIDEO ─────────────────────────────── */
+#bg-video {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: -10;
+    filter: saturate(1.1) brightness(0.95);
+}
+
+/* ── HERO CONTAINER (index.html) ─────────────────── */
+.hero-container {
+    width: 95%;
+    max-width: 1200px;
+    margin: auto;
+    background: var(--glass);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid var(--glass-border);
+    border-radius: 50px;
+    padding: 60px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+    box-shadow: 0 40px 100px -20px rgba(0,0,0,0.1);
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+@media (max-width: 1024px) {
+    .hero-container { margin: 20px auto 100px auto; height: auto; padding: 40px 20px; }
+    .feature-grid { grid-template-columns: 1fr; }
+    body { overflow-y: auto; }
+}
+
+/* ── LOGO ─────────────────────────────────────────── */
+header img {
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));
+    transition: transform 0.5s ease;
+}
+header img:hover { transform: rotate(-5deg) scale(2.05); }
+
+/* ── TYPOGRAPHY ───────────────────────────────────── */
+.h1-large {
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-weight: 100;
+    line-height: 1;
+    letter-spacing: -3px;
+}
+.acq { color: rgb(58, 57, 57); }
+.sentencecase { text-transform: none; }
+
+/* ── FEATURE BOX ──────────────────────────────────── */
+.feature-box {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid var(--glass-border);
+    border-radius: 35px;
+    padding: 30px;
+    transition: transform 0.3s ease;
+}
+.feature-box:hover { transform: translateY(-4px); }
+
+/* ── PILL BUTTON ──────────────────────────────────── */
+.pill-btn {
+    background: #000;
+    color: #fff;
+    padding: 20px 40px;
+    border-radius: 9999px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    width: fit-content;
+    border: none;
+    cursor: pointer;
+}
+
+/* ── PRIVACY BAR ──────────────────────────────────── */
+.privacy-policy-black {
+    width: 100%;
+    max-width: 1200px;
+    background: #000;
+    border-radius: 40px;
+    padding: 25px 40px;
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+}
+
+/* ── BOTTOM NAV ───────────────────────────────────── */
+.bottom-nav {
+    position: fixed;
+    bottom: 0; width: 100%; height: 90px;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.3);
+    border-top-left-radius: 50px;
+    border-top-right-radius: 50px;
+    padding-bottom: 10px;
+    z-index: 100;
+}
+
+.nav-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 70px; height: 70px;
+    border-radius: 20px;
+    text-decoration: none;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.nav-item svg { transition: transform 0.3s ease; color: #9ca3af; }
+.nav-item span {
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: #9ca3af; margin-top: 4px;
+}
+
+/* Nav click animation */
+.nav-active-click { background: rgba(0,0,0,0.05); transform: scale(0.9); }
+.nav-active-click svg { transform: scale(1.2); color: #000 !important; }
+.nav-active-click span { color: #000 !important; }
+
+/* ── GLASS ────────────────────────────────────────── */
+/* Frosted glass used on auth, connect, dashboard, guide */
+.glass {
+    background: rgba(207,205,205,0.75);
+    backdrop-filter: blur(25px) saturate(160%);
+    -webkit-backdrop-filter: blur(25px) saturate(160%);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 40px;
+}
+
+/* ── PILL INPUT ───────────────────────────────────── */
+.pill-input {
+    background: rgba(255,255,255,0.8);
+    border-radius: 999px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+.pill-input:focus {
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(0,0,0,0.05);
+    outline: none;
+}
+
+/* ── PROGRESS BAR LABELS ─────────────────────────── */
+.step-text {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+/* ── TIER LOCK (dashboard feature gating) ────────── */
+/* Applied by engine.js to locked plan features */
+.tier-locked {
+    opacity: 0.35;
+    pointer-events: none;
+    position: relative;
+}
+.tier-locked::after {
+    content: 'UPGRADE';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: #000;
+    color: #fff;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    padding: 4px 10px;
+    border-radius: 100px;
+    pointer-events: none;
+}
+
+/* ── SIDE MENU (dashboard) ───────────────────────── */
+/* Referenced in dashboard.html toggleMenu() */
+#side-menu {
+    position: fixed;
+    top: 0; left: -100%;
+    width: 80%; max-width: 320px;
+    height: 100%;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    z-index: 200;
+    transition: left 0.4s cubic-bezier(0.4,0,0.2,1);
+    padding: 40px 24px;
+    border-right: 1px solid rgba(0,0,0,0.06);
+}
+#side-menu.active { left: 0; }
+
+#menu-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 199;
+    display: none;
+    backdrop-filter: blur(2px);
+}
+#menu-overlay.active { display: block; }
+
+/* ── SLIDE ANIMATIONS (settings.html) ────────────── */
+.slide-out {
+    transform: translateX(-100px);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.slide-in { animation: slideRightToLeft 0.6s cubic-bezier(0.4,0,0.2,1) forwards; }
+@keyframes slideRightToLeft {
+    from { transform: translateX(100px); opacity: 0; }
+    to   { transform: translateX(0);     opacity: 1; }
+}
+
+/* ── SAFE BOTTOM PADDING ─────────────────────────── */
+/* Pages with bottom-nav need this so content isn't hidden behind it */
+.has-bottom-nav { padding-bottom: 100px; }

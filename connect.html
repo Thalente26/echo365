@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>echo | Setup</title>
+    <link rel="icon" type="image/png" href="./echo-icon.png?v=1.1">
+    <link rel="apple-touch-icon" href="./echo-icon.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#000000">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        .glass {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 40px;
+        }
+        body { font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+
+        .step { display: none; animation: fadeIn 0.5s ease-out forwards; }
+        .step.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+        .echo-input {
+            width: 100%; background: rgba(0,0,0,0.04); border: 1.5px solid rgba(0,0,0,0.08);
+            padding: 16px 20px; border-radius: 20px; font-size: 14px; font-family: 'Outfit', sans-serif;
+            outline: none; transition: border-color 0.2s; color: #1a1a1a;
+        }
+        .echo-input:focus { border-color: #000; }
+        .echo-input::placeholder { color: #9ca3af; }
+        textarea.echo-input { resize: none; min-height: 90px; }
+
+        .echo-error {
+            background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+            color: #dc2626; border-radius: 14px; padding: 10px 16px;
+            font-size: 11px; font-weight: 600; display: none; margin-bottom: 12px;
+        }
+        .echo-error.show { display: block; }
+
+        .tiktok-card {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px; background: white; border-radius: 28px;
+            border: 1.5px solid rgba(0,0,0,0.08); cursor: pointer;
+            transition: all 0.2s; box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .tiktok-card:hover { border-color: #000; transform: scale(1.01); }
+        .tiktok-card.connected { border-color: #10b981; background: rgba(16,185,129,0.04); }
+
+        .progress-fill { transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+        .deploy-btn { transition: all 0.2s; }
+        .deploy-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+        #day6-modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px); z-index: 999;
+            display: flex; align-items: center; justify-content: center; padding: 24px;
+        }
+        #day6-modal.hidden { display: none; }
+
+        .tag-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: black; color: white; padding: 4px 12px 4px 14px;
+            border-radius: 100px; font-size: 10px; font-weight: 700;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center p-6 min-h-screen">
+
+    <video autoplay muted loop playsinline id="bg-video"
+        class="fixed top-0 left-0 w-full h-full object-cover -z-10 opacity-40">
+        <source src="bg-vid.mp4" type="video/mp4">
+    </video>
+
+    <!-- HEADER -->
+    <div class="w-full max-w-md flex justify-between items-center mb-8 mt-4">
+        <img src="echo-logo.png" alt="Echo" class="h-10 object-contain">
+        <div class="bg-white/60 px-4 py-1 rounded-full border border-white/40 text-[10px] font-bold text-gray-800 uppercase tracking-tighter">
+            Setup
+        </div>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div class="glass w-full max-w-md p-8 shadow-2xl">
+
+        <!-- Progress — 4 steps -->
+        <div class="mb-8" id="progress-area">
+            <div class="flex justify-between mb-3 px-1">
+                <span id="label-0" class="text-[10px] uppercase font-bold text-black">Identity</span>
+                <span id="label-1" class="text-[10px] uppercase font-bold text-gray-400">Business</span>
+                <span id="label-2" class="text-[10px] uppercase font-bold text-gray-400">Intel</span>
+                <span id="label-3" class="text-[10px] uppercase font-bold text-gray-400">TikTok</span>
+            </div>
+            <div class="w-full h-[3px] bg-gray-200/50 rounded-full">
+                <div id="progress-bar" class="progress-fill h-full bg-black rounded-full" style="width: 25%"></div>
+            </div>
+        </div>
+
+        <!-- ERROR -->
+        <div class="echo-error" id="connect-error"></div>
+
+        <!-- ═══════════════════════════════════ -->
+        <!--  STEP 0: Personal Identity          -->
+        <!-- ═══════════════════════════════════ -->
+        <div class="step active" id="step-0">
+            <h2 class="text-3xl font-light text-gray-900 tracking-tight mb-1">Who's at the helm?</h2>
+            <p class="text-xs text-gray-500 mb-6">Echo uses this to personalise your daily brief and address you by name.</p>
+
+            <div class="space-y-3">
+                <input type="text" id="pa-name" class="echo-input" placeholder="Your full name"
+                    maxlength="80" oninput="sanitizeField(this)">
+                <input type="tel" id="pa-phone" class="echo-input"
+                    placeholder="Mobile number — optional (for WhatsApp alerts)"
+                    maxlength="20">
+            </div>
+
+            <div class="flex justify-between items-center mt-8">
+                <span class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Step 1 of 4</span>
+                <button onclick="goFromStep0()"
+                    class="bg-black text-white px-8 py-4 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">
+                    Next →
+                </button>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════ -->
+        <!--  STEP 1: Business Profile           -->
+        <!-- ═══════════════════════════════════ -->
+        <div class="step" id="step-1">
+            <h2 class="text-3xl font-light text-gray-900 tracking-tight mb-1">Your Business</h2>
+            <p class="text-xs text-gray-500 mb-6">Echo learns your brand so every reply sounds like <em>you</em>.</p>
+
+            <div class="space-y-3">
+                <input type="text" id="biz-name" class="echo-input" placeholder="Business name"
+                    maxlength="100" oninput="sanitizeField(this)">
+
+                <select id="biz-city" class="echo-input">
+                    <option value="">Your city (Echo targets locally)</option>
+                    <option>New York, NY</option>
+                    <option>Los Angeles, CA</option>
+                    <option>Chicago, IL</option>
+                    <option>Houston, TX</option>
+                    <option>Atlanta, GA</option>
+                    <option>Miami, FL</option>
+                    <option>Dallas, TX</option>
+                    <option>Phoenix, AZ</option>
+                    <option>Philadelphia, PA</option>
+                    <option>San Antonio, TX</option>
+                    <option>San Diego, CA</option>
+                    <option>Seattle, WA</option>
+                    <option>Denver, CO</option>
+                    <option>Nashville, TN</option>
+                    <option>Austin, TX</option>
+                    <option>Las Vegas, NV</option>
+                    <option>Portland, OR</option>
+                    <option>Charlotte, NC</option>
+                    <option>Detroit, MI</option>
+                    <option>Boston, MA</option>
+                    <option>Other</option>
+                </select>
+
+                <select id="biz-niche" class="echo-input">
+                    <option value="">Your niche (Echo targets these accounts)</option>
+                    <option>Beauty & Skincare</option>
+                    <option>Hair & Barbershop</option>
+                    <option>Fashion & Streetwear</option>
+                    <option>Fitness & Personal Training</option>
+                    <option>Food & Restaurant</option>
+                    <option>Real Estate</option>
+                    <option>Music & Entertainment</option>
+                    <option>Photography & Videography</option>
+                    <option>Tattoo & Body Art</option>
+                    <option>Nails & Lashes</option>
+                    <option>Coaching & Consulting</option>
+                    <option>Retail & E-commerce</option>
+                    <option>Auto & Detailing</option>
+                    <option>Events & Party Planning</option>
+                    <option>Other</option>
+                </select>
+
+                <textarea id="biz-bio" class="echo-input"
+                    placeholder="Describe your business in 2-3 sentences. What do you sell? Who's your customer?"
+                    maxlength="500" oninput="sanitizeField(this)"></textarea>
+            </div>
+
+            <div class="flex justify-between items-center mt-8">
+                <button onclick="goToStep(0)"
+                    class="text-[10px] text-gray-400 uppercase tracking-widest font-bold hover:text-black transition-colors">
+                    ← Back
+                </button>
+                <button onclick="goFromStep1()"
+                    class="bg-black text-white px-8 py-4 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">
+                    Next →
+                </button>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════ -->
+        <!--  STEP 2: Echo Intelligence          -->
+        <!-- ═══════════════════════════════════ -->
+        <div class="step" id="step-2">
+            <h2 class="text-3xl font-light text-gray-900 tracking-tight mb-1">Echo's Intel</h2>
+            <p class="text-xs text-gray-500 mb-6">Give Echo your pricing, offers & competitors so it never guesses.</p>
+
+            <div class="space-y-3">
+                <textarea id="biz-pricing" class="echo-input" rows="3"
+                    placeholder="Your pricing (e.g. 'Haircut $35, Fade $45, Color $80')"
+                    maxlength="600" oninput="sanitizeField(this)"></textarea>
+
+                <textarea id="biz-offers" class="echo-input" rows="3"
+                    placeholder="Current offers or promos (e.g. 'First visit 20% off, Book via DM for discount')"
+                    maxlength="400" oninput="sanitizeField(this)"></textarea>
+
+                <div>
+                    <div class="flex gap-2">
+                        <input type="text" id="competitor-input" class="echo-input"
+                            placeholder="Competitor @handle (Echo monitors their comments)"
+                            maxlength="50"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();addCompetitor()}"
+                            oninput="sanitizeField(this)">
+                        <button onclick="addCompetitor()"
+                            class="bg-black text-white px-5 rounded-[20px] text-xl font-bold hover:scale-105 transition-all flex-shrink-0">
+                            +
+                        </button>
+                    </div>
+                    <div id="competitor-chips" class="flex flex-wrap gap-2 mt-3"></div>
+                    <p class="text-[9px] text-gray-400 mt-2 px-1">Add up to 5 competitors. Echo intercepts their unanswered comments.</p>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mt-8">
+                <button onclick="goToStep(1)"
+                    class="text-[10px] text-gray-400 uppercase tracking-widest font-bold hover:text-black transition-colors">
+                    ← Back
+                </button>
+                <button onclick="goFromStep2()"
+                    class="bg-black text-white px-8 py-4 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">
+                    Next →
+                </button>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════ -->
+        <!--  STEP 3: TikTok Connection          -->
+        <!-- ═══════════════════════════════════ -->
+        <div class="step" id="step-3">
+            <h2 class="text-3xl font-light text-gray-900 tracking-tight mb-1">Link TikTok</h2>
+            <p class="text-xs text-gray-500 mb-6">Echo needs your TikTok handle to start intercepting leads.</p>
+
+            <div class="space-y-4">
+                <div id="tiktok-connect-box">
+                    <div class="tiktok-card" id="tiktok-card" onclick="document.getElementById('tiktok-handle').focus()">
+                        <div class="flex items-center gap-4">
+                            <i class="ph-fill ph-tiktok-logo text-3xl"></i>
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-widest text-black block">TikTok Account</span>
+                                <span id="sync-status" class="text-[8px] text-gray-400 font-bold">ENTER YOUR HANDLE BELOW</span>
+                            </div>
+                        </div>
+                        <i class="ph ph-link text-xl opacity-30"></i>
+                    </div>
+                    <div class="mt-3">
+                        <input type="text" id="tiktok-handle" class="echo-input"
+                            placeholder="@yourtiktokhandle"
+                            maxlength="50"
+                            oninput="onHandleInput(this)"
+                            autocapitalize="none" autocorrect="off" spellcheck="false">
+                        <p class="text-[9px] text-gray-400 italic mt-2 px-2">
+                            Echo posts as you — make sure this is your exact TikTok username.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Coming soon platforms -->
+                <div class="grid grid-cols-3 gap-3 opacity-30 mt-4">
+                    <div class="flex flex-col items-center py-5 bg-gray-200/30 rounded-[20px]">
+                        <i class="ph ph-instagram-logo text-xl"></i>
+                        <span class="text-[7px] font-bold mt-1 text-center">INSTA SOON</span>
+                    </div>
+                    <div class="flex flex-col items-center py-5 bg-gray-200/30 rounded-[20px]">
+                        <i class="ph ph-whatsapp-logo text-xl"></i>
+                        <span class="text-[7px] font-bold mt-1 text-center">WA SOON</span>
+                    </div>
+                    <div class="flex flex-col items-center py-5 bg-gray-200/30 rounded-[20px]">
+                        <i class="ph ph-facebook-logo text-xl"></i>
+                        <span class="text-[7px] font-bold mt-1 text-center">META SOON</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mt-8">
+                <button onclick="goToStep(2)"
+                    class="text-[10px] text-gray-400 uppercase tracking-widest font-bold hover:text-black transition-colors">
+                    ← Back
+                </button>
+                <button onclick="deployEcho()" id="deploy-btn"
+                    class="deploy-btn bg-black text-white px-10 py-4 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">
+                    Deploy Echo
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DAY 6 MODAL -->
+    <div id="day6-modal" class="hidden">
+        <div class="glass w-full max-w-md p-8 relative">
+            <button onclick="dismissDay6()"
+                class="absolute top-5 right-6 text-gray-400 hover:text-black text-xl font-light transition-colors">✕</button>
+            <div class="mb-4">
+                <span class="text-[9px] font-black uppercase tracking-[0.3em] text-emerald-500">Day 6 — Optional</span>
+                <h3 class="text-2xl font-light text-gray-900 mt-1 tracking-tight">How's Echo doing?</h3>
+            </div>
+            <p class="text-xs text-gray-600 leading-relaxed mb-6">
+                You've been running Echo for 6 days. We'd love a 30–60 second honest video of your experience.<br><br>
+                <span class="font-bold text-black">This helps other creators trust Echo</span>, and with your permission, we may use it for promotion. No pressure — tap ✕ to skip.
+            </p>
+            <label class="block mb-4">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-gray-500 block mb-2">Upload your video</span>
+                <input type="file" id="day6-video-input" accept="video/*"
+                    class="w-full text-xs text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-black file:text-white hover:file:bg-gray-800">
+            </label>
+            <div class="flex gap-3">
+                <button onclick="uploadDay6Video()"
+                    class="flex-1 bg-black text-white py-4 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-all">
+                    Submit Video
+                </button>
+                <button onclick="dismissDay6()"
+                    class="px-6 py-4 border border-gray-200 rounded-full text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:border-black hover:text-black transition-all">
+                    Skip
+                </button>
+            </div>
+            <p class="text-[9px] text-gray-400 text-center mt-4">By submitting, you agree your video may be used in Echo promotional material.</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+    // ═══════════════════════════════════════════════════
+    //  connect.html — 4-step onboarding
+    //  All data held in memory, sent to server on Deploy.
+    //  No localStorage for business data — server is truth.
+    // ═══════════════════════════════════════════════════
+
+    let currentStep = 0;
+    let competitors = [];
+
+    // In-memory staging — sent all at once on Deploy
+    const draft = {
+        pa_name: '', pa_phone: '',
+        biz_name: '', city: '', niche: '', biz_bio: '',
+        pricing: '', offers: ''
+    };
+
+    // ── SESSION GUARD ─────────────────────────────────
+    (async function init() {
+        const token = getToken(); // from app.js
+        if (!token) { window.location.href = 'auth.html'; return; }
+
+        try {
+            const res = await fetch(`${EDGE_BASE}/verify-session`, {
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) { handleSessionExpired(); return; }
+            const data = await res.json();
+
+            if (data.route === 'dashboard') { window.location.href = 'dashboard.html'; return; }
+            if (data.route === 'paywall')   { window.location.href = 'paywall.html'; return; }
+            if (data.show_day6_prompt)      { document.getElementById('day6-modal').classList.remove('hidden'); }
+
+            // Pre-fill name if available
+            if (data.profile?.full_name) {
+                document.getElementById('pa-name').value = data.profile.full_name;
+            }
+        } catch(e) { /* stay on page */ }
+    })();
+
+    // ── STEP NAVIGATION ───────────────────────────────
+    function goToStep(n) {
+        document.getElementById(`step-${currentStep}`).classList.remove('active');
+        document.getElementById(`step-${n}`).classList.add('active');
+        currentStep = n;
+
+        // Progress bar: 0→25%, 1→50%, 2→75%, 3→100%
+        const pct = [25, 50, 75, 100][n];
+        document.getElementById('progress-bar').style.width = `${pct}%`;
+
+        // Update label colours
+        ['label-0','label-1','label-2','label-3'].forEach((id, i) => {
+            document.getElementById(id).className =
+                `text-[10px] uppercase font-bold ${i <= n ? 'text-black' : 'text-gray-400'}`;
+        });
+
+        showError('');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ── STEP 0 → 1: Personal ID ───────────────────────
+    function goFromStep0() {
+        const name = document.getElementById('pa-name').value.trim();
+        if (!name) { showError('Your name is required.'); return; }
+        draft.pa_name  = sanitizeText(name, 80);
+        draft.pa_phone = sanitizeText(document.getElementById('pa-phone').value.trim(), 20);
+        goToStep(1);
+    }
+
+    // ── STEP 1 → 2: Business ──────────────────────────
+    function goFromStep1() {
+        const name  = document.getElementById('biz-name').value.trim();
+        const city  = document.getElementById('biz-city').value;
+        const niche = document.getElementById('biz-niche').value;
+        const bio   = document.getElementById('biz-bio').value.trim();
+
+        if (!name)             { showError('Business name is required.'); return; }
+        if (!city)             { showError('Select your city — Echo targets locally.'); return; }
+        if (!niche)            { showError('Select your niche.'); return; }
+        if (bio.length < 20)   { showError('Tell Echo about your business (at least 20 characters).'); return; }
+
+        draft.biz_name = sanitizeText(name, 100);
+        draft.city     = city;
+        draft.niche    = niche;
+        draft.biz_bio  = sanitizeText(bio, 500);
+        goToStep(2);
+    }
+
+    // ── STEP 2 → 3: Intel ─────────────────────────────
+    function goFromStep2() {
+        const pricing = document.getElementById('biz-pricing').value.trim();
+        if (!pricing) { showError('Add your pricing — Echo uses this to answer questions accurately.'); return; }
+
+        draft.pricing = sanitizeText(pricing, 600);
+        draft.offers  = sanitizeText(document.getElementById('biz-offers').value.trim(), 400);
+        goToStep(3);
+    }
+
+    // ── COMPETITOR CHIPS ───────────────────────────────
+    function addCompetitor() {
+        if (competitors.length >= 5) { showError('Max 5 competitors.'); return; }
+        const input = document.getElementById('competitor-input');
+        let handle = sanitizeText(input.value.trim(), 50).replace(/\s/g, '');
+        if (!handle) return;
+        if (!handle.startsWith('@')) handle = '@' + handle;
+        if (competitors.includes(handle)) { showError('Already added.'); return; }
+        competitors.push(handle);
+        input.value = '';
+        renderChips();
+        showError('');
+    }
+
+    function removeCompetitor(handle) {
+        competitors = competitors.filter(c => c !== handle);
+        renderChips();
+    }
+
+    function renderChips() {
+        const container = document.getElementById('competitor-chips');
+        container.innerHTML = competitors.map(h => `
+            <span class="tag-chip">
+                ${escapeHTML(h)}
+                <button onclick="removeCompetitor('${escapeHTML(h)}')" title="Remove">×</button>
+            </span>`).join('');
+    }
+
+    // ── TIKTOK HANDLE INPUT ────────────────────────────
+    function onHandleInput(el) {
+        sanitizeField(el);
+        const val = el.value.trim();
+        const card = document.getElementById('tiktok-card');
+        const status = document.getElementById('sync-status');
+        if (val.length > 2) {
+            card.classList.add('connected');
+            status.textContent = 'HANDLE DETECTED';
+            status.style.color = '#10b981';
+        } else {
+            card.classList.remove('connected');
+            status.textContent = 'ENTER YOUR HANDLE BELOW';
+            status.style.color = '#9ca3af';
+        }
+    }
+
+    // ── DEPLOY — sends everything to server at once ────
+    async function deployEcho() {
+        let handle = document.getElementById('tiktok-handle').value.trim();
+        if (!handle || handle.length < 2) {
+            showError('Enter your TikTok handle to deploy Echo.');
+            return;
+        }
+        if (!handle.startsWith('@')) handle = '@' + handle;
+        handle = sanitizeText(handle, 50);
+
+        const btn = document.getElementById('deploy-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="animate-pulse">DEPLOYING...</span>';
+
+        try {
+            const res = await fetch(`${EDGE_BASE}/update-profile`, {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({
+                    full_name:        draft.pa_name,
+                    pa_phone:         draft.pa_phone,
+                    biz_name:         draft.biz_name,
+                    biz_bio:          draft.biz_bio,
+                    niche:            draft.niche,
+                    city:             draft.city,
+                    pricing:          draft.pricing,
+                    offers:           draft.offers,
+                    competitors:      competitors,
+                    tiktok_handle:    handle,
+                    tiktok_connected: true,
+                    setup_complete:   true
+                })
+            });
+
+            if (res.status === 401) { window.location.href = 'auth.html'; return; }
+
+            const data = await res.json();
+            if (data.success) {
+                window.location.href = 'dashboard.html';
+            } else {
+                throw new Error(data.error || 'Deploy failed');
+            }
+        } catch(e) {
+            showError(e.message || 'Connection interrupted. Try again.');
+            btn.disabled = false;
+            btn.innerHTML = 'Retry Deploy';
+        }
+    }
+
+    // ── DAY 6 VIDEO ────────────────────────────────────
+    function dismissDay6() {
+        document.getElementById('day6-modal').classList.add('hidden');
+    }
+
+    async function uploadDay6Video() {
+        const fileInput = document.getElementById('day6-video-input');
+        const file = fileInput?.files?.[0];
+        if (!file) { showError('Select a video first.'); return; }
+        if (file.size > 100 * 1024 * 1024) { showError('Video must be under 100MB.'); return; }
+        if (!file.type.startsWith('video/')) { showError('File must be a video.'); return; }
+
+        const formData = new FormData();
+        formData.append('video', file);
+
+        try {
+            const res = await fetch(`${EDGE_BASE}/upload-day6-video`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${getToken()}` },
+                body: formData
+            });
+            if (res.status === 401) { window.location.href = 'auth.html'; return; }
+            const data = await res.json();
+            if (data.success) {
+                dismissDay6();
+                showError('');
+            } else {
+                showError(data.error || 'Upload failed. Try again.');
+            }
+        } catch(e) {
+            showError('Upload failed. Check your connection.');
+        }
+    }
+
+    // ── UTILITIES ──────────────────────────────────────
+    function sanitizeField(el) {
+        el.value = el.value
+            .replace(/<[^>]*>/g, '')
+            .replace(/[`\\]/g, '')
+            .replace(/--/g, '')
+            .replace(/\b(DROP|DELETE|INSERT|UPDATE|SELECT|UNION|EXEC)\b/gi, '');
+    }
+
+    function sanitizeText(str, max = 200) {
+        if (!str) return '';
+        return String(str).replace(/<[^>]*>/g,'').replace(/[`\\]/g,'').replace(/--/g,'').trim().substring(0, max);
+    }
+
+    function escapeHTML(str) {
+        return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+    }
+
+    function showError(msg) {
+        const el = document.getElementById('connect-error');
+        if (!msg) { el.classList.remove('show'); return; }
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 5000);
+    }
+    </script>
+</body>
+</html>

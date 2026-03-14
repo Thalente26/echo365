@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>echo | Guide</title>
+    <link rel="icon" type="image/png" href="./echo-icon.png?v=1.1">
+    <link rel="apple-touch-icon" href="./echo-icon.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#000000">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { font-family: 'Outfit', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .msg-in { animation: slideIn 0.3s ease forwards; }
+
+        /* Scrollbar */
+        #guide-chat::-webkit-scrollbar { width: 4px; }
+        #guide-chat::-webkit-scrollbar-track { background: transparent; }
+        #guide-chat::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+
+        /* Input */
+        .glass-input {
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 25px;
+            padding: 14px 56px 14px 20px;
+            outline: none;
+            width: 100%;
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            transition: border-color 0.2s;
+        }
+        .glass-input:focus { border-color: rgba(0,0,0,0.25); }
+
+        /* Typing indicator */
+        .typing-dot {
+            width: 6px; height: 6px; background: #9ca3af;
+            border-radius: 50%; display: inline-block;
+            animation: typingBounce 1.2s infinite;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce {
+            0%,60%,100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        /* Quick chips */
+        .chip {
+            display: inline-block; padding: 6px 14px;
+            background: rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 100px; font-size: 10px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s; white-space: nowrap;
+        }
+        .chip:hover { background: black; color: white; }
+    </style>
+</head>
+<body class="p-6 md:p-10">
+
+    <!-- Background video -->
+    <video autoplay muted loop playsinline id="bg-video"
+        class="fixed top-0 left-0 w-full h-full object-cover -z-10 opacity-60">
+        <source src="bg-vid.mp4" type="video/mp4">
+    </video>
+
+    <div class="max-w-2xl mx-auto flex flex-col min-h-screen">
+
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8 mt-4">
+            <button onclick="window.history.back()"
+                class="bg-black text-white px-6 py-3 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">
+                ← Back
+            </button>
+            <div class="flex items-center gap-2 bg-white/60 px-4 py-1.5 rounded-full border border-white/30">
+                <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-gray-800">Echo Guide</span>
+            </div>
+        </header>
+
+        <!-- Chat container -->
+        <div class="glass flex flex-col flex-1 p-6 shadow-2xl" style="min-height: 520px; max-height: 70vh; border-radius: 36px; background: rgba(255,255,255,0.55); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.3);">
+
+            <!-- Title -->
+            <div class="mb-5 pb-4 border-b border-black/5">
+                <h1 class="text-sm font-black uppercase tracking-[0.3em] text-gray-800">System Guide</h1>
+                <p class="text-[10px] text-gray-400 mt-1">Ask Echo anything — how it works, what it does, how to get the most out of it.</p>
+            </div>
+
+            <!-- Messages -->
+            <div id="guide-chat" class="flex-1 overflow-y-auto space-y-4 pr-1 mb-4">
+
+                <!-- Welcome message -->
+                <div class="flex justify-start msg-in">
+                    <div class="bg-black/5 border border-black/5 p-4 rounded-[20px] rounded-tl-none max-w-[88%]">
+                        <p class="text-[11px] font-medium leading-relaxed text-gray-800">
+                            Hey 👋 I'm your Echo guide. Ask me anything — how the 7-day trial works, what Echo does with your competitors, how the daily brief is built, pricing replies, anything. I'll give you a straight answer.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quick chips -->
+                <div id="quick-chips" class="flex flex-wrap gap-2 pl-1">
+                    <span class="chip" onclick="askChip('How does the daily brief work?')">Daily brief</span>
+                    <span class="chip" onclick="askChip('What does Echo do on competitor pages?')">Competitor intercept</span>
+                    <span class="chip" onclick="askChip('How does Echo avoid getting my account banned?')">Account safety</span>
+                    <span class="chip" onclick="askChip('What happens after the 7 day trial?')">Trial & pricing</span>
+                    <span class="chip" onclick="askChip('How does Echo use my pricing info?')">Pricing replies</span>
+                </div>
+
+            </div>
+
+            <!-- Input -->
+            <div class="relative mt-auto">
+                <input type="text" id="guide-input"
+                    placeholder="Ask Echo anything..."
+                    class="glass-input"
+                    maxlength="300"
+                    onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); askEcho(); }">
+                <button onclick="askEcho()" id="send-btn"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 bg-black text-white w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-transform">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- app.js first (defines EDGE_BASE, getToken, authHeaders) -->
+    <script src="app.js"></script>
+    <script>
+    // ── GUIDE CHAT — powered by Claude via Edge Function ──
+    // No keys here. API call goes through echo-guide Edge Function.
+
+    let isWaiting = false;
+
+    function askChip(question) {
+        document.getElementById('guide-input').value = question;
+        // Hide chips after first use
+        document.getElementById('quick-chips')?.remove();
+        askEcho();
+    }
+
+    async function askEcho() {
+        if (isWaiting) return;
+
+        const input = document.getElementById('guide-input');
+        const chat  = document.getElementById('guide-chat');
+        const btn   = document.getElementById('send-btn');
+
+        const question = input.value.trim();
+        if (!question) return;
+
+        // Sanitize
+        const clean = question
+            .replace(/<[^>]*>/g, '')
+            .replace(/[`\\]/g, '')
+            .substring(0, 300);
+
+        input.value = '';
+        isWaiting = true;
+        btn.disabled = true;
+
+        // User bubble
+        appendMessage(chat, clean, 'user');
+
+        // Typing indicator
+        const typingId = 'typing-' + Date.now();
+        chat.innerHTML += `
+            <div id="${typingId}" class="flex justify-start msg-in">
+                <div class="bg-black/5 border border-black/5 px-5 py-3 rounded-[20px] rounded-tl-none">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            </div>`;
+        chat.scrollTop = chat.scrollHeight;
+
+        try {
+            const res = await fetch(`${EDGE_BASE}/echo-guide`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    // Send token if logged in — guide works for non-logged-in too
+                    ...(getToken() ? { 'Authorization': `Bearer ${getToken()}` } : {})
+                },
+                body: JSON.stringify({ question: clean })
+            });
+
+            const data = await res.json();
+            const answer = data.answer || "I'm having trouble connecting right now. Try again in a moment.";
+
+            // Remove typing indicator
+            document.getElementById(typingId)?.remove();
+
+            // Echo bubble
+            appendMessage(chat, answer, 'echo');
+
+        } catch(e) {
+            document.getElementById(typingId)?.remove();
+            appendMessage(chat, "Connection issue. Check your signal and try again.", 'echo');
+        }
+
+        isWaiting = false;
+        btn.disabled = false;
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function appendMessage(chat, text, role) {
+        const div = document.createElement('div');
+        div.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} msg-in`;
+
+        const bubble = document.createElement('div');
+        bubble.className = role === 'user'
+            ? 'bg-black text-white p-4 rounded-[20px] rounded-tr-none max-w-[82%] text-[11px] leading-relaxed'
+            : 'bg-black/5 border border-black/5 p-4 rounded-[20px] rounded-tl-none max-w-[88%] text-[11px] font-medium leading-relaxed text-gray-800';
+
+        // Safely set text (no innerHTML injection)
+        bubble.textContent = text;
+        div.appendChild(bubble);
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+    </script>
+</body>
+</html>

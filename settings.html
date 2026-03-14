@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>echo | Settings</title>
+    <link rel="icon" type="image/png" href="./echo-icon.png?v=1.1">
+    <link rel="apple-touch-icon" href="./echo-icon.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#000000">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .glass {
+            background: rgba(219,217,217,0.6);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 40px;
+        }
+        .glass-input {
+            background: rgba(255,255,255,0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 25px;
+            padding: 12px 20px;
+            transition: all 0.3s ease;
+            outline: none;
+            width: 100%;
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+        }
+        .glass-input:focus {
+            background: rgba(255,255,255,0.7);
+            border-color: rgba(0,0,0,0.2);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        /* Toast */
+        #toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+            background: #111; color: white; padding: 10px 24px; border-radius: 100px;
+            font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 9999; }
+        #toast.show { opacity: 1; }
+        #toast.error { background: #ef4444; }
+        #bg-video { z-index: -10; position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.2) brightness(0.9); }
+    </style>
+</head>
+<body class="p-6 pb-24 font-['Outfit']">
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="bg-vid.mp4" type="video/mp4">
+    </video>
+
+    <div id="toast"></div>
+
+    <main class="max-w-4xl mx-auto space-y-8">
+
+        <div class="flex items-center justify-between">
+            <button onclick="window.history.back()"
+                class="bg-black text-white px-8 py-3 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">
+                ← Return
+            </button>
+            <h2 class="text-2xl font-black uppercase tracking-tighter">Settings</h2>
+        </div>
+
+        <!-- ── IDENTITY ─────────────────────────────────── -->
+        <section class="glass p-8 space-y-6">
+            <h3 class="text-[10px] font-black uppercase tracking-widest text-gray-500">Identity & Business</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="text" id="set-biz-name" placeholder="Business Name"
+                    class="glass-input" maxlength="80">
+                <input type="text" id="set-niche" placeholder="Niche (e.g. barbershop, nail studio)"
+                    class="glass-input" maxlength="80">
+                <input type="text" id="set-city" placeholder="City (e.g. Atlanta, GA)"
+                    class="glass-input" maxlength="80">
+                <input type="text" id="set-tiktok" placeholder="TikTok Handle (e.g. @yourbiz)"
+                    class="glass-input" maxlength="80">
+                <textarea id="set-biz-bio" rows="3"
+                    class="glass-input col-span-full resize-none pt-3"
+                    placeholder="Business bio — what you do, who you serve"
+                    maxlength="400"></textarea>
+            </div>
+            <button onclick="saveProfile()"
+                class="bg-black text-white px-8 py-3 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">
+                Save Profile
+            </button>
+        </section>
+
+        <!-- ── PRICING & OFFERS ──────────────────────────── -->
+        <section class="glass p-8 space-y-6">
+            <h3 class="text-[10px] font-black uppercase tracking-widest text-gray-500">Pricing & Offers</h3>
+            <p class="text-[11px] text-gray-500">Echo uses this to reply accurately when people ask about prices or availability.</p>
+            <textarea id="set-pricing" rows="4"
+                class="glass-input resize-none pt-3"
+                placeholder="List your services and prices. e.g. Regular fade $25, Beard trim $15, Kids cut $20"
+                maxlength="600"></textarea>
+            <textarea id="set-offers" rows="3"
+                class="glass-input resize-none pt-3"
+                placeholder="Current promos or offers. e.g. First visit 20% off, Student discount Mondays"
+                maxlength="400"></textarea>
+            <button onclick="savePricing()"
+                class="bg-black text-white px-8 py-3 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">
+                Save Pricing
+            </button>
+        </section>
+
+        <!-- ── COMPETITORS ──────────────────────────────── -->
+        <section class="glass p-8 space-y-6">
+            <h3 class="text-[10px] font-black uppercase tracking-widest text-gray-500">Competitor Handles</h3>
+            <p class="text-[11px] text-gray-500">Echo monitors these pages for unanswered high-intent comments. Max 5.</p>
+            <div id="competitor-list" class="space-y-2"></div>
+            <div class="flex gap-3">
+                <input type="text" id="new-competitor" placeholder="@competitorhandle"
+                    class="glass-input flex-1" maxlength="50"
+                    onkeydown="if(event.key==='Enter') addCompetitor()">
+                <button onclick="addCompetitor()"
+                    class="bg-black text-white px-6 py-3 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition-all whitespace-nowrap">
+                    + Add
+                </button>
+            </div>
+        </section>
+
+        <!-- ── NOTIFICATIONS ────────────────────────────── -->
+        <section class="glass p-8 space-y-4">
+            <h3 class="text-[10px] font-black uppercase tracking-widest text-gray-500">Notifications</h3>
+            <div class="flex items-center justify-between p-4 bg-white/30 rounded-2xl border border-black/5">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-tight">Daily Email Brief</p>
+                    <p class="text-[9px] text-gray-500 uppercase">Sent at 17:00 every day</p>
+                </div>
+                <input type="checkbox" id="notify-email" checked class="accent-black w-4 h-4">
+            </div>
+            <div class="flex items-center justify-between p-4 bg-white/30 rounded-2xl border border-black/5" id="whatsapp-row">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-tight">WhatsApp Alerts</p>
+                    <p class="text-[9px] text-gray-500 uppercase">Real-time high-intent pings — Pro only</p>
+                </div>
+                <input type="checkbox" id="notify-whatsapp" class="accent-black w-4 h-4">
+            </div>
+            <button onclick="saveNotifications()"
+                class="bg-black text-white px-8 py-3 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">
+                Save Notifications
+            </button>
+        </section>
+
+        <!-- ── DANGER ZONE ──────────────────────────────── -->
+        <section class="glass p-8 border-red-500/20 bg-red-50/10 space-y-4">
+            <h3 class="text-[10px] font-black uppercase tracking-widest text-red-500">Danger Zone</h3>
+            <p class="text-[11px] text-gray-600 leading-relaxed">
+                Deleting your account permanently removes all data, engagements, and briefs.<br>
+                <strong>Note:</strong> Trial periods are non-transferable. Deleting and re-registering goes straight to the paywall.
+            </p>
+            <button onclick="triggerAccountPurge()"
+                class="text-red-500 border border-red-500/30 px-6 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all">
+                Delete Echo Account
+            </button>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+    <script src="dashboard.js"></script>
+    <script>
+    // ── SESSION GUARD ──────────────────────────────────────
+    (async function() {
+        const token = getToken();
+        if (!token) { window.location.href = 'auth.html'; return; }
+
+        try {
+            const res = await fetch(`${EDGE_BASE}/verify-session`, {
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) { handleSessionExpired(); return; }
+            const data = await res.json();
+            if (data.route === 'paywall') { window.location.href = 'paywall.html'; return; }
+            if (data.route === 'connect') { window.location.href = 'connect.html'; return; }
+
+            // Load profile into form
+            loadProfile();
+
+            // Lock WhatsApp if not Pro
+            if (data.plan !== 'pro') {
+                const wa = document.getElementById('notify-whatsapp');
+                if (wa) { wa.disabled = true; wa.parentElement.parentElement.style.opacity = '0.4'; }
+            }
+        } catch(e) { /* stay on page */ }
+    })();
+
+    // ── LOAD PROFILE ──────────────────────────────────────
+    async function loadProfile() {
+        try {
+            const res = await fetch(`${EDGE_BASE}/get-profile`, { headers: authHeaders() });
+            if (!res.ok) return;
+            const { profile } = await res.json();
+            if (!profile) return;
+
+            setVal('set-biz-name', profile.biz_name);
+            setVal('set-niche',    profile.niche);
+            setVal('set-city',     profile.city);
+            setVal('set-tiktok',   profile.tiktok_handle);
+            setVal('set-biz-bio',  profile.biz_bio);
+            setVal('set-pricing',  profile.pricing);
+            setVal('set-offers',   profile.offers);
+
+            // Competitors
+            initCompetitors(profile.competitors || []);
+
+        } catch(e) { showToast('Could not load profile', 'error'); }
+    }
+
+    function setVal(id, val) {
+        const el = document.getElementById(id);
+        if (el && val) el.value = val;
+    }
+
+    // ── SAVE PROFILE ──────────────────────────────────────
+    async function saveProfile() {
+        const fields = {
+            biz_name:      sanitize('set-biz-name'),
+            niche:         sanitize('set-niche'),
+            city:          sanitize('set-city'),
+            tiktok_handle: sanitize('set-tiktok'),
+            biz_bio:       sanitize('set-biz-bio')
+        };
+
+        await saveToServer(fields, 'Profile saved');
+    }
+
+    async function savePricing() {
+        const fields = {
+            pricing: sanitize('set-pricing'),
+            offers:  sanitize('set-offers')
+        };
+        await saveToServer(fields, 'Pricing saved — Echo will use these in replies');
+    }
+
+    async function saveNotifications() {
+        const fields = {
+            notify_email:    document.getElementById('notify-email')?.checked,
+            notify_whatsapp: document.getElementById('notify-whatsapp')?.checked
+        };
+        await saveToServer(fields, 'Notification preferences saved');
+    }
+
+    async function saveToServer(fields, successMsg) {
+        try {
+            const res = await fetch(`${EDGE_BASE}/update-profile`, {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify(fields)
+            });
+            if (res.status === 401) { handleSessionExpired(); return; }
+            const data = await res.json();
+            if (data.success) showToast(successMsg);
+            else showToast(data.error || 'Save failed', 'error');
+        } catch(e) {
+            showToast('Connection error. Try again.', 'error');
+        }
+    }
+
+    // ── SANITIZE ──────────────────────────────────────────
+    function sanitize(id) {
+        const el = document.getElementById(id);
+        if (!el) return '';
+        return el.value.trim()
+            .replace(/<[^>]*>/g, '')
+            .replace(/[`\\]/g, '')
+            .substring(0, 600);
+    }
+
+    // ── ACCOUNT DELETE ────────────────────────────────────
+    async function triggerAccountPurge() {
+        const first = confirm('This permanently deletes your Echo account and all data. This cannot be undone. Continue?');
+        if (!first) return;
+        const second = confirm('Final confirmation: delete everything?');
+        if (!second) return;
+
+        try {
+            // Server marks trial as burned + deletes all data
+            const res = await fetch(`${EDGE_BASE}/delete-account`, {
+                method: 'POST',
+                headers: authHeaders()
+            });
+            if (res.ok) {
+                signOut(); // from app.js — clears storage and redirects
+            } else {
+                showToast('Delete failed. Contact support.', 'error');
+            }
+        } catch(e) {
+            showToast('Connection error. Try again.', 'error');
+        }
+    }
+
+    // ── TOAST ─────────────────────────────────────────────
+    function showToast(msg, type) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = `show${type ? ' ' + type : ''}`;
+        setTimeout(() => t.className = '', 3500);
+    }
+    </script>
+</body>
+</html>

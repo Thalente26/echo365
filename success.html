@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>echo | System Restored</title>
+    <link rel="icon" type="image/png" href="./echo-icon.png?v=1.1">
+    <link rel="apple-touch-icon" href="./echo-icon.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#000000">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #020617; font-family: 'Outfit', sans-serif;
+            color: #f8fafc; height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .glass {
+            background: rgba(15,23,42,0.7); backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 40px;
+            padding: 3rem; text-align: center; max-width: 400px; width: 90%;
+        }
+        .loader {
+            width: 80px; height: 80px; border: 2px solid #3b82f6;
+            border-radius: 50%; position: relative; margin: 0 auto 2rem;
+            animation: pulse 2s infinite;
+        }
+        /* Fixed: justify-center not justify-center (was "justify-center" misspelled as CSS property) */
+        .loader::after {
+            content: "✓"; position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: #3b82f6;
+        }
+        @keyframes pulse {
+            0%   { transform: scale(1);   box-shadow: 0 0 0 0  rgba(59,130,246,0.7); }
+            70%  { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(59,130,246,0); }
+            100% { transform: scale(1);   box-shadow: 0 0 0 0  rgba(59,130,246,0); }
+        }
+        .typing {
+            overflow: hidden; white-space: nowrap;
+            border-right: 2px solid #3b82f6; margin: 0 auto;
+            animation: typing 1.5s steps(30,end), blink .75s step-end infinite;
+            font-size: 10px; text-transform: uppercase; letter-spacing: 2px;
+            width: fit-content;
+        }
+        @keyframes typing  { from { width: 0 } to { width: 100% } }
+        @keyframes blink   { from,to { border-color: transparent } 50% { border-color: #3b82f6; } }
+    </style>
+</head>
+<body>
+
+    <div class="glass">
+        <div class="loader"></div>
+        <h1 class="text-2xl font-bold italic mb-2">
+            Restoration <span class="text-blue-500">Complete.</span>
+        </h1>
+        <div class="typing mb-8">Re-initializing niche intelligence...</div>
+
+        <p class="text-[11px] text-gray-400 uppercase tracking-widest leading-relaxed mb-8">
+            Your Associate is back online. All data streams have been synchronized with your new tier.
+        </p>
+
+        <button onclick="window.location.href='dashboard.html'"
+            class="w-full bg-blue-600 hover:bg-blue-500 text-white py-4 rounded-full text-[10px] font-black uppercase tracking-[0.2em] transition-all">
+            Enter Dashboard
+        </button>
+    </div>
+
+    <!--
+        NO upgrade logic here.
+        The Paystack webhook already upgraded the account in the database
+        the moment payment was confirmed — server-side, cryptographically verified.
+        This page is purely a visual confirmation for the user.
+        Nothing to do here except look good and redirect.
+    -->
+    <script src="app.js"></script>
+</body>
+</html>

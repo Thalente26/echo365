@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>echo | Dashboard</title>
+    <link rel="icon" type="image/png" href="./echo-icon.png?v=1.1">
+    <link rel="apple-touch-icon" href="./echo-icon.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#000000">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body { background: #cfd9df; min-height: 100vh; font-family: 'Outfit', sans-serif; overflow-x: hidden; color: #1f2937; }
+        .glass { background: rgba(255,255,255,0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.2); border-radius: 30px; }
+        .master-glass { background: rgba(255,255,255,0.2); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.3); border-radius: 40px; }
+        #bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -10; filter: saturate(1.2) brightness(0.9); }
+
+        /* Sidebar */
+        #side-menu { position: fixed; top: 20px; left: -320px; width: 280px; height: calc(100vh - 40px); z-index: 400; transition: transform 0.6s cubic-bezier(0.16,1,0.3,1); }
+        #side-menu.active { transform: translateX(340px); }
+        .menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.2); backdrop-filter: blur(4px); z-index: 350; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
+        .menu-overlay.active { opacity: 1; pointer-events: auto; }
+
+        /* Bento grid */
+        .bento-grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+        @media (min-width: 1024px) {
+            .bento-grid { grid-template-columns: repeat(3, 1fr); }
+            .col-span-2 { grid-column: span 2; }
+            .col-span-3 { grid-column: span 3; }
+        }
+
+        /* Tier locked state */
+        .tier-locked { filter: grayscale(1); opacity: 0.4; pointer-events: none; }
+
+        /* Broadcast banner */
+        #broadcast-banner { display: none; background: #000; color: white; padding: 12px 24px; border-radius: 20px; margin-bottom: 16px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; align-items: center; justify-content: space-between; gap: 12px; }
+        #broadcast-banner.show { display: flex; }
+
+        /* Day 6 modal */
+        #day6-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 999; display: none; align-items: center; justify-content: center; padding: 24px; }
+        #day6-modal.show { display: flex; }
+
+        /* Toast */
+        #toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); background: #000; color: white; padding: 10px 24px; border-radius: 100px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 9999; white-space: nowrap; }
+        #toast.show { opacity: 1; }
+        #toast.success { background: #10b981; }
+        #toast.error { background: #ef4444; }
+
+        /* Loading skeleton */
+        .skeleton { background: linear-gradient(90deg, rgba(0,0,0,0.06) 25%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.06) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; height: 1em; }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        /* Engagement row */
+        .eng-row { border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .eng-row:last-child { border-bottom: none; }
+
+        /* Intent badge */
+        .intent-high { background: rgba(16,185,129,0.1); color: #059669; }
+        .intent-med  { background: rgba(234,179,8,0.1);  color: #b45309; }
+        .intent-low  { background: rgba(0,0,0,0.06);     color: #6b7280; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="bg-vid.mp4" type="video/mp4">
+    </video>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+    <!-- OVERLAY -->
+    <div id="menu-overlay" class="menu-overlay" onclick="toggleMenu()"></div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!--  SIDE MENU                          -->
+    <!-- ═══════════════════════════════════ -->
+    <nav id="side-menu" class="glass p-8 flex flex-col justify-between shadow-2xl">
+        <div>
+            <div class="flex justify-between items-center mb-12">
+                <img src="echo-logo.png" alt="Echo" class="h-10">
+                <button onclick="toggleMenu()" class="text-xl hover:rotate-90 transition-transform">✕</button>
+            </div>
+            <div class="flex flex-col space-y-7">
+                <a href="dashboard.html" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform text-black">
+                    <i class="ph ph-house text-lg"></i> Dashboard
+                </a>
+                <a href="settings.html" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform opacity-70 hover:opacity-100">
+                    <i class="ph ph-gear text-lg"></i> Settings
+                </a>
+                <a href="guide.html" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform opacity-70 hover:opacity-100">
+                    <i class="ph ph-book-open text-lg"></i> Echo Guide
+                </a>
+                <a href="https://wa.me/0789826060" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform opacity-70 hover:opacity-100">
+                    <i class="ph ph-whatsapp-logo text-lg"></i> Support
+                </a>
+                <a href="features.html" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform opacity-70 hover:opacity-100">
+                    <i class="ph ph-lightning text-lg"></i> Features Explained
+                </a>
+                <a href="paywall.html" class="font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 hover:translate-x-2 transition-transform text-yellow-600">
+                    <i class="ph-fill ph-star text-lg"></i> Upgrade
+                </a>
+            </div>
+        </div>
+        <button onclick="signOut()" class="text-red-500 opacity-60 hover:opacity-100 font-bold text-[11px] uppercase tracking-widest flex items-center gap-4 mt-auto pt-8 border-t border-black/5 transition-all">
+            <i class="ph ph-sign-out text-lg"></i> Logout
+        </button>
+    </nav>
+
+    <!-- ═══════════════════════════════════ -->
+    <!--  MAIN DASHBOARD                     -->
+    <!-- ═══════════════════════════════════ -->
+    <main class="master-glass max-w-7xl mx-auto p-6 md:p-10 min-h-[90vh] shadow-2xl">
+
+        <!-- Broadcast banner (shown when admin posts a message) -->
+        <div id="broadcast-banner">
+            <div class="flex items-center gap-3">
+                <i class="ph-fill ph-megaphone text-emerald-400 text-base flex-shrink-0"></i>
+                <span id="broadcast-text"></span>
+            </div>
+            <button onclick="dismissBroadcast()" class="opacity-50 hover:opacity-100 flex-shrink-0">✕</button>
+        </div>
+
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-12">
+            <button onclick="toggleMenu()" class="bg-black text-white px-8 py-3 rounded-full text-[10px] font-black uppercase tracking-[0.3em] shadow-xl active:scale-95 transition-all">
+                Menu
+            </button>
+            <div class="glass px-6 py-2 border border-black/5">
+                <p class="text-[8px] font-black text-gray-400 uppercase tracking-tighter text-center">System Status</p>
+                <p id="status-display" class="text-[10px] font-bold text-black uppercase tracking-widest text-center">
+                    <span class="skeleton w-24 inline-block">&nbsp;</span>
+                </p>
+            </div>
+        </header>
+
+        <!-- Greeting -->
+        <div class="mb-8">
+            <p class="text-[10px] font-black tracking-[0.4em] text-gray-400 uppercase mb-2">Principal Associate</p>
+            <h1 class="text-5xl font-light text-gray-900 tracking-tight">
+                Hi, <span id="user-display-name" class="font-bold italic">
+                    <span class="skeleton w-32 inline-block">&nbsp;</span>
+                </span>
+            </h1>
+        </div>
+
+        <!-- Tier status -->
+        <div class="glass p-8 mb-10 border-t-4 border-blue-500">
+            <h3 class="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-6 flex items-center gap-2">
+                <i class="ph ph-chart-bar-horizontal text-lg"></i> Active Tiers & Engine Status
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <div id="tier-1" class="p-6 bg-white/40 rounded-[25px] border border-white/50">
+                    <span class="text-[8px] font-black text-gray-400 uppercase tracking-widest">Tier One</span>
+                    <h4 class="text-sm font-bold uppercase mb-3">Starter Features</h4>
+                    <div class="flex items-center gap-2 text-green-500">
+                        <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-[9px] font-black uppercase" id="tier1-status">Active</span>
+                    </div>
+                </div>
+
+                <div id="tier-2" class="p-6 bg-white/40 rounded-[25px] border border-white/50">
+                    <span class="text-[8px] font-black text-gray-400 uppercase tracking-widest">Tier Two</span>
+                    <h4 class="text-sm font-bold uppercase mb-3">Competitor Intercept</h4>
+                    <div id="competitor-list" class="space-y-2 mb-3"></div>
+                    <div class="flex gap-2">
+                        <input type="text" id="new-competitor" placeholder="@handle"
+                            class="flex-1 bg-white/50 text-[10px] p-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-black/20"
+                            maxlength="50"
+                            onkeydown="if(event.key==='Enter') addCompetitor()">
+                        <button onclick="addCompetitor()" class="bg-black text-white px-3 rounded-lg text-sm font-bold hover:scale-105 transition-all">+</button>
+                    </div>
+                </div>
+
+                <div id="tier-3" class="p-6 bg-white/40 rounded-[25px] border border-white/50">
+                    <span class="text-[8px] font-black text-yellow-600 uppercase tracking-widest">Tier Three</span>
+                    <h4 class="text-sm font-bold uppercase mb-3">Pro God-Mode</h4>
+                    <p class="text-[9px] text-gray-500 leading-relaxed mb-4">Unlimited competitor injection and priority neural responses.</p>
+                    <div class="flex items-center gap-2 text-yellow-600" id="tier3-status-row">
+                        <i class="ph-fill ph-crown text-sm"></i>
+                        <span class="text-[9px] font-black uppercase" id="tier3-label">Locked</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bento grid -->
+        <div class="bento-grid">
+
+            <!-- Daily brief -->
+            <div class="glass p-8 col-span-2 border-l-4 border-black">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-gray-400">Intelligence Dispatch</span>
+                    <span class="text-[9px] font-bold text-red-500 italic">Updates daily at 17:00</span>
+                </div>
+                <p id="daily-brief" class="text-2xl md:text-3xl font-light text-gray-800 leading-tight">
+                    <span class="skeleton w-full inline-block mb-2">&nbsp;</span>
+                    <span class="skeleton w-3/4 inline-block">&nbsp;</span>
+                </p>
+            </div>
+
+            <!-- Knowledge base -->
+            <div class="glass p-8 flex flex-col items-center justify-center text-center">
+                <div class="bg-black p-4 rounded-full mb-4 shadow-xl">
+                    <i class="ph ph-file-text text-white text-2xl"></i>
+                </div>
+                <h3 class="text-[10px] font-black uppercase tracking-widest text-gray-400">AI Engine</h3>
+                <div id="ai-status-indicator" class="flex items-center gap-2 mt-2">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span class="text-xs font-bold text-green-600 uppercase">Active</span>
+                </div>
+                <p id="echo-city-niche" class="text-[9px] text-gray-400 mt-3 text-center leading-relaxed"></p>
+            </div>
+
+            <!-- Recent engagements -->
+            <div class="glass p-8 col-span-2 overflow-hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-[10px] font-black uppercase tracking-widest text-gray-400">Recent Engagements</h3>
+                    <span id="engagement-count" class="text-[9px] font-bold text-gray-400"></span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-[11px]">
+                        <thead class="uppercase text-gray-400 border-b border-black/5">
+                            <tr>
+                                <th class="pb-4 font-bold">Handle</th>
+                                <th class="pb-4 font-bold">Comment</th>
+                                <th class="pb-4 font-bold">Intent</th>
+                                <th class="pb-4 font-bold text-right">Echo Said</th>
+                            </tr>
+                        </thead>
+                        <tbody id="engagement-body">
+                            <tr><td colspan="4" class="py-6 text-center text-xs text-gray-400 italic">Scanning for activity...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Business context -->
+            <div class="glass p-8 bg-black/5">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="text-[10px] font-black uppercase tracking-widest text-gray-400">Your Profile</h3>
+                    <a href="settings.html" class="text-[9px] font-bold uppercase tracking-widest opacity-40 hover:opacity-100 transition-all">Edit →</a>
+                </div>
+                <p id="biz-name-display" class="text-sm font-bold text-gray-900 mb-1"></p>
+                <p id="biz-context" class="text-xs font-light text-gray-600 leading-relaxed italic"></p>
+                <div class="mt-4 flex flex-wrap gap-2" id="profile-tags"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  DAY 6 VIDEO MODAL — dismissible        -->
+    <!-- ═══════════════════════════════════════ -->
+    <div id="day6-modal">
+        <div class="glass p-8 max-w-md w-full relative">
+            <button onclick="dismissDay6()"
+                class="absolute top-5 right-6 text-gray-400 hover:text-black text-xl transition-colors">✕</button>
+
+            <span class="text-[9px] font-black uppercase tracking-[0.3em] text-emerald-500">Day 6 — Optional</span>
+            <h2 class="text-2xl font-light text-gray-900 mt-1 mb-3 tracking-tight">How's Echo doing?</h2>
+
+            <p class="text-xs text-gray-600 leading-relaxed mb-5">
+                You've been running Echo for 6 days. A 30–60 second honest take from you helps other creators trust the platform.
+                With your permission, we may use it for promotion.
+                <br><span class="font-bold text-black">No pressure — hit ✕ to skip.</span>
+            </p>
+
+            <input type="file" id="day6-file" accept="video/*" class="hidden" onchange="previewDay6(this)">
+
+            <div id="day6-preview" class="hidden mb-4 text-xs text-gray-500 font-medium"></div>
+
+            <div class="flex gap-3">
+                <button onclick="document.getElementById('day6-file').click()"
+                    class="flex-1 border-2 border-black text-black py-3 rounded-full text-[10px] font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-all">
+                    Choose Video
+                </button>
+                <button onclick="submitDay6Video()" id="day6-submit"
+                    class="flex-1 bg-black text-white py-3 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-all disabled:opacity-50">
+                    Submit
+                </button>
+            </div>
+
+            <p class="text-[9px] text-gray-400 text-center mt-4">
+                By submitting, you agree your video may be used in Echo promotional material.
+            </p>
+        </div>
+    </div>
+
+    <!-- app.js first (defines EDGE_BASE, authHeaders, etc.) -->
+    <script src="app.js"></script>
+    <script>
+    // ═══════════════════════════════════════════════════════
+    //  dashboard.html — all data from Edge Functions
+    //  No keys, no direct DB calls, no client-side auth bypass
+    // ═══════════════════════════════════════════════════════
+
+    let userProfile = null;
+    let competitorList = [];
+
+    // ── SESSION GUARD + LOAD ─────────────────────────────
+    (async function init() {
+        const token = localStorage.getItem('echo_session');
+        if (!token) { window.location.href = 'auth.html'; return; }
+
+        try {
+            // Verify session server-side (also returns trial status + day6 flag)
+            const res = await fetch(`${EDGE_BASE}/verify-session`, {
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+            });
+
+            if (!res.ok) { window.location.href = 'auth.html'; return; }
+
+            const session = await res.json();
+
+            // Server says trial expired → paywall
+            if (session.route === 'paywall') { window.location.href = 'paywall.html'; return; }
+
+            // Server says not set up → onboarding
+            if (session.route === 'connect') { window.location.href = 'connect.html'; return; }
+
+            // Update status badge
+            const statusEl = document.getElementById('status-display');
+            if (session.trial_expired) {
+                statusEl.textContent = 'Trial Expired';
+                statusEl.classList.add('text-red-500');
+            } else if (session.trial_day) {
+                statusEl.textContent = `Trial — Day ${session.trial_day} of 7`;
+            } else {
+                statusEl.textContent = 'Active';
+            }
+
+            // AI kill switch
+            if (session.ai_enabled === false) {
+                document.getElementById('ai-status-indicator').innerHTML =
+                    '<div class="w-2 h-2 bg-red-500 rounded-full"></div><span class="text-xs font-bold text-red-500 uppercase">AI Paused</span>';
+            }
+
+            // Day 6 prompt (server-authoritative)
+            if (session.show_day6_prompt) {
+                setTimeout(() => document.getElementById('day6-modal').classList.add('show'), 2000);
+            }
+
+            // Load full profile data
+            loadProfile();
+            loadBrief();
+            loadEngagements();
+            loadBroadcast();
+
+        } catch(e) {
+            console.error('Session check failed:', e);
+            window.location.href = 'auth.html';
+        }
+    })();
+
+    // ── LOAD PROFILE ──────────────────────────────────────
+    async function loadProfile() {
+        try {
+            const res = await fetch(`${EDGE_BASE}/get-profile`, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('echo_session')}`, 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            userProfile = data.profile;
+
+            // Greeting
+            const name = userProfile?.biz_name || localStorage.getItem('echo_biz_name') || 'Associate';
+            document.getElementById('user-display-name').textContent = name.split(' ')[0];
+
+            // Business context
+            document.getElementById('biz-name-display').textContent = userProfile?.biz_name || '';
+            document.getElementById('biz-context').textContent = userProfile?.biz_bio || 'No bio set. Go to Settings to add one.';
+
+            // City + niche indicator
+            const city = userProfile?.city || '';
+            const niche = userProfile?.niche || '';
+            document.getElementById('echo-city-niche').textContent =
+                city && niche ? `Targeting ${niche.toLowerCase()} in ${city}` : 'Set your city & niche in Settings';
+
+            // Profile tags
+            const tags = [
+                userProfile?.city && `📍 ${userProfile.city}`,
+                userProfile?.niche && `🎯 ${userProfile.niche}`,
+                userProfile?.tiktok_handle && userProfile.tiktok_handle,
+            ].filter(Boolean);
+            document.getElementById('profile-tags').innerHTML = tags.map(t =>
+                `<span class="px-3 py-1 bg-white border border-black/5 rounded-full text-[8px] font-bold uppercase">${escapeHTML(t)}</span>`
+            ).join('');
+
+            // Competitors
+            competitorList = userProfile?.competitors || [];
+            renderCompetitors();
+
+            // Tier status
+            const plan = userProfile?.subscription_plan || 'trial';
+            if (plan === 'pro') {
+                document.getElementById('tier3-label').textContent = 'Elite Active';
+                document.getElementById('tier3-status-row').className = 'flex items-center gap-2 text-yellow-600';
+            } else {
+                document.getElementById('tier-3').classList.add('tier-locked');
+            }
+            if (plan === 'trial' || plan === 'starter') {
+                document.getElementById('tier-2').classList.remove('tier-locked');
+            }
+
+        } catch(e) { console.error('Profile load failed:', e); }
+    }
+
+    // ── LOAD DAILY BRIEF ──────────────────────────────────
+    async function loadBrief() {
+        try {
+            const res = await fetch(`${EDGE_BASE}/get-daily-brief`, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('echo_session')}`, 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const brief = data.brief;
+            if (brief) {
+                document.getElementById('daily-brief').textContent = `"${brief}"`;
+            } else {
+                document.getElementById('daily-brief').textContent =
+                    'Echo is warming up. Your first intelligence dispatch arrives at 17:00 today.';
+            }
+        } catch(e) {
+            document.getElementById('daily-brief').textContent =
+                'Echo is active and scanning. Brief arrives at 17:00.';
+        }
+    }
+
+    // ── LOAD ENGAGEMENTS ──────────────────────────────────
+    async function loadEngagements() {
+        try {
+            const res = await fetch(`${EDGE_BASE}/get-engagements`, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('echo_session')}`, 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) return;
+            const { engagements, total } = await res.json();
+
+            const tbody = document.getElementById('engagement-body');
+            const countEl = document.getElementById('engagement-count');
+
+            if (total) countEl.textContent = `${total} total`;
+
+            if (!engagements || engagements.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-xs text-gray-400 italic">Echo is scanning. First engagements appear here shortly.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = engagements.slice(0, 20).map(e => {
+                const intentClass = e.intent === 'high' ? 'intent-high' : e.intent === 'medium' ? 'intent-med' : 'intent-low';
+                const intentLabel = e.intent === 'high' ? '🔥 High' : e.intent === 'medium' ? '⚡ Med' : 'Low';
+                return `
+                <tr class="eng-row">
+                    <td class="py-3 font-bold">${escapeHTML(e.commenter_handle || '—')}</td>
+                    <td class="py-3 text-gray-600 max-w-[180px] truncate">${escapeHTML(e.original_comment || '—')}</td>
+                    <td class="py-3">
+                        <span class="px-2 py-1 rounded-full text-[8px] font-black uppercase ${intentClass}">${intentLabel}</span>
+                    </td>
+                    <td class="py-3 text-right text-gray-500 max-w-[160px] truncate">${escapeHTML(e.echo_reply || '—')}</td>
+                </tr>`;
+            }).join('');
+
+        } catch(e) { console.error('Engagements load failed:', e); }
+    }
+
+    // ── LOAD BROADCAST ────────────────────────────────────
+    async function loadBroadcast() {
+        try {
+            const res = await fetch(`${EDGE_BASE}/get-broadcast`, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('echo_session')}`, 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) return;
+            const { message, timestamp } = await res.json();
+            if (!message) return;
+
+            // Don't show if user already dismissed this broadcast
+            const dismissed = localStorage.getItem('echo_broadcast_dismissed');
+            if (dismissed === timestamp) return;
+
+            document.getElementById('broadcast-text').textContent = message;
+            document.getElementById('broadcast-banner').classList.add('show');
+            document.getElementById('broadcast-banner').dataset.ts = timestamp;
+        } catch(e) { /* silent */ }
+    }
+
+    function dismissBroadcast() {
+        const banner = document.getElementById('broadcast-banner');
+        const ts = banner.dataset.ts;
+        if (ts) localStorage.setItem('echo_broadcast_dismissed', ts);
+        banner.classList.remove('show');
+    }
+
+    // ── COMPETITOR MANAGEMENT ─────────────────────────────
+    function renderCompetitors() {
+        const list = document.getElementById('competitor-list');
+        if (!competitorList.length) {
+            list.innerHTML = '<p class="text-[9px] text-gray-400 italic">No competitors added yet.</p>';
+            return;
+        }
+        list.innerHTML = competitorList.map(h => `
+            <div class="flex justify-between items-center bg-black/5 px-3 py-2 rounded-xl">
+                <span class="text-[10px] font-bold">${escapeHTML(h)}</span>
+                <button onclick="removeCompetitor('${escapeHTML(h)}')" class="text-red-400 hover:text-red-600 text-xs font-bold ml-2">✕</button>
+            </div>
+        `).join('');
+    }
+
+    async function addCompetitor() {
+        const input = document.getElementById('new-competitor');
+        let handle = input.value.trim().replace(/\s/g,'');
+        if (!handle) return;
+        handle = sanitizeText(handle, 50);
+        if (!handle.startsWith('@')) handle = '@' + handle;
+        if (competitorList.includes(handle)) { showToast('Already added', 'error'); return; }
+        if (competitorList.length >= 5) { showToast('Max 5 competitors', 'error'); return; }
+
+        competitorList.push(handle);
+        input.value = '';
+        renderCompetitors();
+
+        // Save to server
+        try {
+            await fetch(`${EDGE_BASE}/update-profile`, {
+                method: 'POST',
+                headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+                body: JSON.stringify({ competitors: competitorList })
+            });
+            showToast('Competitor added');
+        } catch(e) { showToast('Save failed', 'error'); }
+    }
+
+    async function removeCompetitor(handle) {
+        competitorList = competitorList.filter(c => c !== handle);
+        renderCompetitors();
+        try {
+            await fetch(`${EDGE_BASE}/update-profile`, {
+                method: 'POST',
+                headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+                body: JSON.stringify({ competitors: competitorList })
+            });
+        } catch(e) { /* silent */ }
+    }
+
+    // ── DAY 6 VIDEO ────────────────────────────────────────
+    function dismissDay6() {
+        document.getElementById('day6-modal').classList.remove('show');
+    }
+
+    function previewDay6(input) {
+        const file = input.files[0];
+        if (file) {
+            document.getElementById('day6-preview').textContent = `Selected: ${file.name}`;
+            document.getElementById('day6-preview').classList.remove('hidden');
+        }
+    }
+
+    async function submitDay6Video() {
+        const file = document.getElementById('day6-file').files[0];
+        if (!file) { showToast('Choose a video first', 'error'); return; }
+        if (file.size > 100 * 1024 * 1024) { showToast('Max 100MB', 'error'); return; }
+        if (!file.type.startsWith('video/')) { showToast('Must be a video file', 'error'); return; }
+
+        const btn = document.getElementById('day6-submit');
+        btn.disabled = true;
+        btn.textContent = 'Uploading...';
+
+        try {
+            const formData = new FormData();
+            formData.append('video', file);
+            const res = await fetch(`${EDGE_BASE}/upload-day6-video`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('echo_session')}` },
+                body: formData
+            });
+            const data = await res.json();
+            if (data.success) {
+                dismissDay6();
+                showToast('Video submitted — thank you! 🙌', 'success');
+            } else {
+                showToast(data.error || 'Upload failed', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Submit';
+            }
+        } catch(e) {
+            showToast('Upload failed', 'error');
+            btn.disabled = false;
+            btn.textContent = 'Submit';
+        }
+    }
+
+    // ── MENU ──────────────────────────────────────────────
+    function toggleMenu() {
+        document.getElementById('side-menu').classList.toggle('active');
+        document.getElementById('menu-overlay').classList.toggle('active');
+    }
+
+    // ── UTILITIES ─────────────────────────────────────────
+    function sanitizeText(str, max = 200) {
+        return String(str || '').replace(/<[^>]*>/g,'').replace(/[`\\]/g,'').replace(/--/g,'').trim().substring(0, max);
+    }
+
+    function escapeHTML(str) {
+        return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+    }
+
+    function showToast(msg, type = '') {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = `show${type ? ' '+type : ''}`;
+        setTimeout(() => t.className = '', 3000);
+    }
+    </script>
+</body>
+</html>
