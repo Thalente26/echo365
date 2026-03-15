@@ -242,11 +242,11 @@
         const spinner = document.getElementById('btn-spinner');
         const googleBtn = document.getElementById('google-btn');
         const appleBtn = document.getElementById('apple-btn');
-        btn.disabled = on;
-        googleBtn.disabled = on;
-        appleBtn.disabled = on;
-        arrow.classList.toggle('hidden', on);
-        spinner.classList.toggle('hidden', !on);
+        if (btn) btn.disabled = on;
+        if (googleBtn) googleBtn.disabled = on;
+        if (appleBtn) appleBtn.disabled = on;
+        if (arrow) arrow.classList.toggle('hidden', on);
+        if (spinner) spinner.classList.toggle('hidden', !on);
     }
 
     // Error display (overrides app.js showError for this page)
